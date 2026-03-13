@@ -285,6 +285,10 @@ body {
     min-height: auto;
   }
 
+  .figure-stage {
+    overflow: visible;
+  }
+
   .figure-canvas {
     width: 100%;
   }

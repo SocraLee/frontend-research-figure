@@ -82,6 +82,20 @@ await browser.close();
 
 **Best for:** Precise dimension control.
 
+### Method 5: Built-in SVG Export (from review HTML)
+
+Click the **Export SVG** button in the review toolbar. This:
+
+1. Clones the SVG canvas element
+2. Removes review guides and editing artifacts
+3. Resolves CSS custom properties to computed values via `getComputedStyle`
+4. Embeds essential figure styles as an inline `<style>` block
+5. Downloads a standalone `.svg` file
+
+**Best for:** Further editing in Illustrator or Inkscape. Text remains as `<text>` elements (editable). All vector elements preserved.
+
+**Limitation:** CSS custom properties (`var(--fig-*)`) are resolved at export time. If the SVG viewer doesn't support CSS variables in SVG, the embedded computed values ensure correct rendering.
+
 ---
 
 ## SVG Safety Rules for PDF Export
@@ -106,6 +120,7 @@ await browser.close();
 - browser-specific CSS tricks — `backdrop-filter`, CSS `filter()`, `-webkit-*` properties
 - CSS `background-image` on SVG elements — use SVG `<pattern>` or `<image>` instead
 - `transform-origin` combined with percentage-based positioning — behavior varies
+- `overflow: hidden` or `overflow: auto` on HTML containers wrapping SVG — Chrome converts these to PDF clip paths, causing all SVG elements to be grouped under one clipping mask in Illustrator (use `overflow: visible` in `@media print`)
 
 ### Text Rules
 
