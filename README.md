@@ -1,16 +1,16 @@
-# Auto Figures
+# Auto Figures: Pub-ready Figs with Nature Language
 
-**Create and assemble publication-ready scientific figures for CS research using HTML/SVG.**
+> ***Bye illustrator!***
 
-Replace Adobe Illustrator for the narrow but high-value tasks of panel assembly, layout alignment, and diagram creation in computer science papers.
+**Auto Figures** is a Claude skill for creating and assembling scientific figures in **HTML/SVG**, then exporting them to **publication-ready vector PDF**.
 
-## Philosophy
+Describe the idea. Attach the assets. Get a publication-ready figure.
 
-> "People don't know what they want until they see it."
+## Installation
 
-This skill shows you visual options instead of asking abstract questions. It generates 2-3 HTML previews of your figure in different styles, and you pick by reacting to what you see.
-
-**Core observation:** In the past, using code to create polished PDF/SVG figures was too costly compared to just using Illustrator. With Claude's coding ability, this balance has shifted. For the subset of tasks that CS researchers actually need Illustrator for — panel assembly, alignment, architecture diagrams, flowcharts — code generation is now faster and more consistent.
+```bash
+git clone https://github.com/SocraLee/auto-figures.git ~/.claude/skills/auto-figures
+```
 
 ## What This Does
 
@@ -29,36 +29,26 @@ This skill shows you visual options instead of asking abstract questions. It gen
 
 ## The Dividing Line
 
-If the visual encodes **measured data** (experimental results, statistical values) → provide it as an input asset (SVG/PNG from matplotlib, etc.)
-
 If the visual encodes **structure or process** describable in text (how layers connect, how data flows) → the skill creates it in SVG.
 
-## Installation
-
-```bash
-# Copy the skill files to Claude's skills directory
-mkdir -p ~/.claude/skills/auto-figures/scripts
-cp SKILL.md STYLE_PRESETS.md LAYOUT_PATTERNS.md CREATION_PATTERNS.md \
-   ANNOTATION_PATTERNS.md EXPORT_RULES.md figure-template.md figure-base.css \
-   README.md ~/.claude/skills/auto-figures/
-cp scripts/check_figure_assets.py ~/.claude/skills/auto-figures/scripts/
-```
+If the visual encodes **measured data** (experimental results, statistical values) → provide it as an input asset (SVG/PNG from matplotlib, etc.)
 
 ## Usage
 
 Invoke with `/auto-figures` in Claude Code, then describe what you need:
 
 **Assembly + Creation (most common):**
-> "Create Figure 1 for my NeurIPS paper: a vision transformer architecture on top with cross-attention to text, and three result plots below comparing to baselines."
+> "Create Figure 1: a conditional diffusion transformer architecture designed with dilated attention."
 
 **Standalone Diagram:**
-> "Create a diagram of our training pipeline: data augmentation → backbone → two task heads with separate losses."
+> "Create a diagram of our training pipeline: large-scale pretraining then finetuning on five downtream tasks."
 
 **Assembly Only:**
+
 > "Assemble Figure 2 from these four result plots. Target: CVPR, double column."
 
 **Revision:**
-> "Revise this figure to make the panel labels consistent and add dimension annotations to the architecture."
+> "Given my story: ..., revise this figure for better story telling."
 
 **Graphical Abstract:**
 > "Create a graphical abstract for our ICLR paper on self-supervised learning."
@@ -69,8 +59,8 @@ Invoke with `/auto-figures` in Claude Code, then describe what you need:
 |--------|----------|
 | Modern Conference | NeurIPS, ICML, ICLR |
 | Vibrant Technical | CVPR, ECCV, ICCV |
+| Classic Journal | Nature, Science, Cell, and their series |
 | Clean Minimal | Any venue (safest choice) |
-| Classic Journal | Nature, Science, Cell |
 | Refined Scientific | High-end journals |
 | Swiss Clean | IEEE, ACM |
 | Dark Technical | Graphical abstracts, posters |
@@ -90,6 +80,14 @@ Progressive disclosure: SKILL.md is loaded always; supporting files are loaded o
 | EXPORT_RULES.md | PDF export guidance | Phase 5 |
 | figure-template.md | HTML/SVG structure | Phase 3 |
 | figure-base.css | Baseline CSS | Phase 3 |
+
+## Credits
+
+Created with Claude Code 
+
+Inspired by [Frontend Slides](https://github.com/zarazhangrui/frontend-slides), which inspires me that when coding is cheap, paradigm shift happens everywhere.
+
+> Coding is the medium for storytelling. 
 
 ## License
 
