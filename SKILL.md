@@ -266,6 +266,7 @@ Provide PDF export instructions appropriate to the user's platform. If there are
 3. **Summarize** — tell the user:
    - file location, chosen style name, panel count
    - PDF export: `Cmd+P` → margins "None" → Save as PDF (no browser watermarks thanks to `@page` rule)
+   - SVG export: click "Export SVG" button for a standalone SVG file (editable in Illustrator/Inkscape, text remains as `<text>`)
    - inline editing: click "Edit" button to toggle edit mode; double-click text to edit; click elements to select/drag/resize
    - how to request further revisions via Claude
 

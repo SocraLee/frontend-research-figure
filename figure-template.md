@@ -68,6 +68,7 @@ A single HTML file with:
         <button onclick="toggleGuides()">Guides</button>
         <button onclick="toggleEdit()" id="editBtn">Edit</button>
         <button onclick="exportView()">Export PDF</button>
+        <button onclick="exportSVG()">Export SVG</button>
       </div>
     </header>
 
@@ -249,6 +250,44 @@ function toggleGuides() {
 
 function exportView() {
   window.print();
+}
+
+function exportSVG() {
+  const svg = canvas.cloneNode(true);
+  // Remove review-only elements and editing artifacts
+  svg.querySelectorAll('[data-review-only], .fig-resize-handle').forEach(el => el.remove());
+  // Resolve CSS custom properties to computed values
+  const computed = getComputedStyle(document.documentElement);
+  const vars = [
+    '--fig-bg', '--fig-ink', '--fig-accent', '--fig-muted', '--fig-line',
+    '--fig-node-fill', '--fig-node-stroke',
+    '--fig-cat-1', '--fig-cat-2', '--fig-cat-3', '--fig-cat-4', '--fig-cat-5',
+    '--fig-font-label', '--fig-font-body',
+    '--fig-label-size', '--fig-body-size', '--fig-annotation-size',
+    '--fig-stroke-width', '--fig-panel-label-weight'
+  ];
+  const rootVars = vars.map(v => `  ${v}: ${computed.getPropertyValue(v).trim()};`).join('\n');
+  const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  styleEl.textContent = `:root {\n${rootVars}\n}\n` +
+    /* Embed essential figure styles inline */
+    `.panel-label { font-family: var(--fig-font-label); font-size: var(--fig-label-size); font-weight: var(--fig-panel-label-weight); fill: var(--fig-ink); }` +
+    `.diagram-node { fill: var(--fig-node-fill); stroke: var(--fig-node-stroke); stroke-width: var(--fig-stroke-width); }` +
+    `.diagram-text { font-family: var(--fig-font-body); font-size: var(--fig-body-size); fill: var(--fig-ink); }` +
+    `.diagram-connector { stroke: var(--fig-ink); stroke-width: var(--fig-stroke-width); fill: none; }` +
+    `.annotation-line, .connector-line { stroke: var(--fig-ink); stroke-width: var(--fig-stroke-width); fill: none; }` +
+    `.annotation-text, .legend-text { font-family: var(--fig-font-body); font-size: var(--fig-annotation-size); fill: var(--fig-ink); }`;
+  svg.prepend(styleEl);
+  // Set SVG namespace and remove HTML-specific attributes
+  svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  svg.removeAttribute('class');
+  svg.removeAttribute('style');
+  // Download
+  const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = document.title.replace('Figure: ', '').replace(/\s+/g, '-').toLowerCase() + '.svg';
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
 ```
 
