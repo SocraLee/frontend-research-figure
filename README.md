@@ -1,16 +1,20 @@
 # Auto Figures: Pub-ready Figs with Nature Language
 
-> ***Bye illustrator!***
+Auto Figures is a Claude skill for creating and assembling scientific figures in HTML/SVG, then exporting them to publication-ready vector PDF.
 
-**Auto Figures** is a Claude skill for creating and assembling scientific figures in **HTML/SVG**, then exporting them to **publication-ready vector PDF**.
+**Describe** the idea. **Attach** the assets. **Get** a publication-ready figure.
 
-Describe the idea. Attach the assets. Get a publication-ready figure.
+> Draw a CVPR vivid style figure 1 to introduce the overview of skill Auto-Figures.
+
+![Example](./Example.png)
 
 ## Installation
 
 ```bash
 git clone https://github.com/SocraLee/auto-figures.git ~/.claude/skills/auto-figures
 ```
+
+> ***Bye illustrator!***
 
 ## What This Does
 
