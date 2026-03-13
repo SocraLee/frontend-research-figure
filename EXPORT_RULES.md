@@ -161,12 +161,12 @@ Warn the user when effective DPI is below target:
 
 ## Font Rules
 
-- use a small, conservative sans-serif set
-- keep figure-wide font choices consistent
+- **Default font:** Arial. Helvetica as fallback.
+- **Maximum 3 font sizes per figure:** label (~8pt), body (~7pt), annotation (~6pt)
+- keep figure-wide font choices consistent across all panels
 - avoid `foreignObject` for text
-- do not rely on exotic web fonts for publication deliverables unless the user explicitly accepts the risk
-- when using Google Fonts, embed via `@import` or `<link>` — they will be available for browser-to-PDF export
-- for maximum safety, use system fonts (Helvetica, Arial)
+- when assembling SVG assets from different sources, use `scripts/extract_svg_text.py --set-font "Arial"` to standardize fonts
+- do not rely on exotic web fonts for publication deliverables
 
 ---
 

@@ -12,9 +12,8 @@
 **Vibe:** Polished, trustworthy, contemporary
 
 **Typography:**
-- Labels: Helvetica Neue (700)
-- Body: Helvetica Neue (400)
-- Fallback: Arial, sans-serif
+- Font: Arial (700 for labels, 400 for body)
+- 3-tier sizes: 8pt labels / 7pt body / 6pt annotation
 
 **Colors:**
 ```css
@@ -31,11 +30,11 @@
   --fig-cat-3: #d97706;  /* amber */
   --fig-cat-4: #7c3aed;  /* purple */
   --fig-cat-5: #dc2626;  /* red */
-  --fig-font-label: "Helvetica Neue", Arial, sans-serif;
-  --fig-font-body: "Helvetica Neue", Arial, sans-serif;
-  --fig-label-size: 32px;
-  --fig-body-size: 18px;
-  --fig-annotation-size: 14px;
+  --fig-font-label: Arial, Helvetica, sans-serif;
+  --fig-font-body: Arial, Helvetica, sans-serif;
+  --fig-label-size: 28px;       /* ~8pt */
+  --fig-body-size: 25px;        /* ~7pt */
+  --fig-annotation-size: 21px;  /* ~6pt */
   --fig-stroke-width: 2;
   --fig-panel-label-weight: 700;
 }
@@ -63,9 +62,8 @@
 **Vibe:** Authoritative, restrained, publication-traditional
 
 **Typography:**
-- Labels: Helvetica (700)
-- Body: Helvetica (400)
-- Fallback: Arial, sans-serif
+- Font: Arial (700 for labels, 400 for body)
+- 3-tier sizes: 8pt labels / 7pt body / 6pt annotation
 
 **Colors:**
 ```css
@@ -82,11 +80,11 @@
   --fig-cat-3: #059669;
   --fig-cat-4: #d97706;
   --fig-cat-5: #7c3aed;
-  --fig-font-label: Helvetica, Arial, sans-serif;
-  --fig-font-body: Helvetica, Arial, sans-serif;
-  --fig-label-size: 28px;
-  --fig-body-size: 16px;
-  --fig-annotation-size: 12px;
+  --fig-font-label: Arial, Helvetica, sans-serif;
+  --fig-font-body: Arial, Helvetica, sans-serif;
+  --fig-label-size: 28px;       /* ~8pt */
+  --fig-body-size: 25px;        /* ~7pt */
+  --fig-annotation-size: 21px;  /* ~6pt */
   --fig-stroke-width: 1.5;
   --fig-panel-label-weight: 700;
 }
@@ -114,9 +112,8 @@
 **Vibe:** Restrained, high data-ink ratio, cannot go wrong
 
 **Typography:**
-- Labels: Arial (700)
-- Body: Arial (400)
-- Source: System font (no external dependencies)
+- Font: Arial (700 for labels, 400 for body)
+- 3-tier sizes: 8pt labels / 7pt body / 6pt annotation
 
 **Colors:**
 ```css
@@ -135,9 +132,9 @@
   --fig-cat-5: #a3a3a3;
   --fig-font-label: Arial, Helvetica, sans-serif;
   --fig-font-body: Arial, Helvetica, sans-serif;
-  --fig-label-size: 30px;
-  --fig-body-size: 16px;
-  --fig-annotation-size: 13px;
+  --fig-label-size: 28px;       /* ~8pt */
+  --fig-body-size: 25px;        /* ~7pt */
+  --fig-annotation-size: 21px;  /* ~6pt */
   --fig-stroke-width: 1.5;
   --fig-panel-label-weight: 700;
 }
@@ -168,15 +165,26 @@
 | Nature / Science / Cell | Top Journal, Clean Minimal | 89mm or 183mm |
 | arXiv preprint | Clean Minimal, Top Conference | Full width |
 
-## Font Safety Reference
+## Font and Size Rules
+
+**Default font:** Arial (all presets). Helvetica as fallback on macOS.
+
+**3-tier font size system** (default based on 7pt standard, 10 SVG units = 1mm):
+
+| Tier | Role | Default | SVG units |
+|------|------|---------|-----------|
+| Label | Panel labels (a, b, c...) | 8pt | 28 |
+| Body | Axis labels, legend, diagram text | 7pt | 25 |
+| Annotation | Tick labels, dimension notes, callouts | 6pt | 21 |
+
+**Hard rule:** A figure must not use more than 3 font sizes. This ensures visual consistency and prevents font-size creep. Users may customize the 3 sizes in Phase 2.
 
 | Font | Source | PDF Safe | Notes |
 |------|--------|----------|-------|
-| Helvetica Neue | System (macOS) | Yes | Most journal-safe; use Arial as fallback |
-| Arial | System (all platforms) | Yes | Universal fallback |
-| Helvetica | System (macOS) | Yes | Classic journal standard |
+| Arial | System (all platforms) | Yes | Default for all presets |
+| Helvetica | System (macOS) | Yes | Fallback |
 
-All 3 presets use only system fonts — no external font dependencies. This ensures maximum PDF export reliability.
+All presets use only system fonts — no external font dependencies.
 
 ## Color Application Rules for Diagrams
 

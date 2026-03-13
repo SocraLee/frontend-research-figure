@@ -112,6 +112,12 @@ Instead:
      --headless --screenshot=preview.png --window-size=800,600 input.svg
    ```
 3. **Inline the SVG as-is** into the figure HTML without parsing internal elements
+4. **To inspect or modify text** in input SVGs (font standardization, size adjustments), use:
+   ```bash
+   python scripts/extract_svg_text.py input.svg                    # extract text metadata (~200 tokens)
+   python scripts/extract_svg_text.py input.svg --set-font "Arial" # batch modify font
+   python scripts/extract_svg_text.py input.svg --set-size "25"    # batch modify size
+   ```
 
 For Mode C (standalone diagram), only Questions 1 and 3 are needed.
 
@@ -170,6 +176,17 @@ Use simple labeled rectangles and arrows — no styling detail yet, just spatial
 Ask (header: "Structure"):
 Does this layout capture the right structure? Options: Looks good / Adjust flow direction / Rearrange blocks / Add or remove components
 
+### Step 2.4: Font Size (optional)
+
+The default is a 3-tier system based on 7pt (see STYLE_PRESETS.md). If the user wants to customize, ask (header: "Font size"):
+Use default font sizes (8pt / 7pt / 6pt)? Options:
+- "Default (8pt / 7pt / 6pt)" — recommended for most venues
+- "Larger (9pt / 8pt / 7pt)" — for single-column or poster figures
+- "Smaller (7pt / 6pt / 5pt)" — for dense multi-panel figures
+- "Custom" — user specifies exact sizes
+
+**Hard rule:** A figure must not use more than 3 font sizes. This ensures visual consistency. The 3 tiers are: panel labels, body text, and annotations.
+
 ---
 
 ## Phase 3: Assembly & Creation
@@ -215,10 +232,12 @@ Typical example:
 
 ### Scientific Figure Style Defaults
 
-- Sans-serif fonts only unless the user explicitly requests otherwise
+- **Font:** Arial by default. Sans-serif only unless the user explicitly requests otherwise.
+- **Font sizes:** Maximum 3 sizes per figure (label / body / annotation). Default: 8pt / 7pt / 6pt. See Step 2.4 for user customization.
 - Panel labels must be unambiguous and consistently placed
 - Legends must be compact, aligned, and visually subordinate to the main content
 - Stroke widths and font sizes must be consistent across the full figure
+- When assembling input SVG assets, use `scripts/extract_svg_text.py` to standardize fonts and sizes across panels
 - Avoid flashy gradients, glows, excessive shadows, and decorative animation in paper figures
 
 ### Review Artifact Requirements
@@ -343,3 +362,4 @@ A successful result is:
 | [figure-template.md](figure-template.md) | HTML/SVG DOM structure template | Phase 3 (generation) |
 | [figure-base.css](figure-base.css) | Baseline CSS with preset variable system — include in full | Phase 3 (generation) |
 | [scripts/check_figure_assets.py](scripts/check_figure_assets.py) | Asset scanning and DPI estimation utility | When user has local assets |
+| [scripts/extract_svg_text.py](scripts/extract_svg_text.py) | Extract/modify text elements in SVG (font standardization) | When assembling SVG assets |
