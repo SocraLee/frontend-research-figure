@@ -1,4 +1,4 @@
-# Export Rules for Frontend Figures
+# Export Rules for Auto Figures
 
 Publication-aware export guidance with vector PDF as the primary output target.
 
@@ -19,18 +19,25 @@ Publication-aware export guidance with vector PDF as the primary output target.
 
 ## Vector PDF Export Methods
 
-### Method 1: Browser Print-to-PDF (simplest)
+### Method 1: Browser Print-to-PDF (simplest, recommended)
 
-1. Open the figure HTML in Chrome/Safari
+1. Open the figure HTML in Chrome
 2. `Cmd+P` (macOS) or `Ctrl+P` (Windows/Linux)
 3. Set destination to "Save as PDF"
-4. Set margins to "None"
-5. Disable "Headers and footers"
+4. Set margins to **"None"** (NOT "Default" or "Minimum")
+5. **Uncheck** "Headers and footers" if the option appears
 6. Save
 
-The `@media print` styles in `figure-base.css` automatically hide the review toolbar, guides, and viewport decorations.
+The CSS includes `@page { margin: 0; size: WIDTHmm HEIGHTmm; }` which:
+- Removes the page margin areas where browsers render timestamps and file paths
+- Sets the exact PDF dimensions to match the figure
+- Combined with `@media print`, hides the review toolbar, guides, editing UI, and viewport decorations
 
-**Limitations:** May add slight margins. Some SVG features may not render perfectly.
+**Troubleshooting:** If you still see timestamps (top-left) or file paths (bottom-left) in the PDF:
+- Ensure margins are set to "None" in the print dialog
+- In Chrome: go to "More settings" → uncheck "Headers and footers"
+- Use Chrome (recommended) rather than Safari for most reliable output
+- If all else fails, use Method 2 (Chrome headless) which never adds headers/footers
 
 ### Method 2: Chrome Headless (scriptable, recommended)
 
@@ -174,6 +181,7 @@ Before declaring the figure complete:
 - [ ] Raster assets meet effective DPI expectations at placed size
 - [ ] Fonts are from the safe list or explicitly accepted by the user
 - [ ] No review-only guides remain in the final output
+- [ ] `@page` size matches the figure dimensions (no browser watermarks in PDF)
 - [ ] The figure is readable at the actual intended width
 - [ ] PDF export tested: vectors remain vector, text is selectable
 - [ ] Colors are consistent with the chosen style preset

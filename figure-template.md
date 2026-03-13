@@ -9,8 +9,9 @@ The artifact should:
 - open directly in a browser with no build step
 - show the assembled/created figure at realistic scale
 - support zoom for inspection
+- support inline editing (text + element repositioning)
 - optionally show review guides
-- include print-ready styling for PDF export
+- export clean vector PDF via `Cmd+P` with no browser watermarks
 - keep the figure structure simple enough to export safely
 
 ## Recommended File Structure
@@ -18,12 +19,12 @@ The artifact should:
 A single HTML file with:
 
 - inline CSS (including full `figure-base.css` with preset overrides)
+- `@page` rule with explicit size matching the figure dimensions (suppresses browser headers/footers)
 - a wrapper for review controls
 - one main SVG figure canvas with layered groups
 - `<defs>` section for reusable markers and gradients
 - optional review-only guide layer
-- minimal inline JavaScript for zoom, guide toggles, and export helpers
-- optional inline editing support
+- inline JavaScript for zoom, guide toggles, inline editing, and export
 
 ## Suggested DOM Structure
 
@@ -34,8 +35,13 @@ A single HTML file with:
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Figure: [figure title]</title>
-  <!-- Google Fonts link here if using non-system fonts -->
   <style>
+    /* === PAGE SIZING (suppresses browser headers/footers in PDF) === */
+    @page {
+      margin: 0;
+      size: 180mm 120mm; /* Match to figure dimensions */
+    }
+
     /* === FIGURE BASE CSS === */
     /* Include full contents of figure-base.css here */
 
@@ -60,6 +66,7 @@ A single HTML file with:
         <button onclick="zoomOut()">Zoom Out</button>
         <button onclick="fitToView()">Fit</button>
         <button onclick="toggleGuides()">Guides</button>
+        <button onclick="toggleEdit()" id="editBtn">Edit</button>
         <button onclick="exportView()">Export PDF</button>
       </div>
     </header>
@@ -95,7 +102,7 @@ A single HTML file with:
           <!-- Layer 3: Created diagram elements -->
           <g id="creation-elements">
             <!-- Architecture diagrams, flowcharts, pipelines -->
-            <!-- Created by the skill from text descriptions -->
+            <!-- Add data-editable to elements that should be interactive -->
           </g>
 
           <!-- Layer 4: Annotation geometry -->
@@ -121,11 +128,35 @@ A single HTML file with:
 
   <script>
     /* === REVIEW CONTROLS === */
-    // Minimal JavaScript for review functionality
+    /* === INLINE EDITING === */
+    // See JavaScript sections below
   </script>
 </body>
 </html>
 ```
+
+## @page Sizing Rule
+
+**Critical for clean PDF export.** The `@page` CSS rule suppresses browser-injected headers (date) and footers (URL) by setting page margins to zero and specifying the exact output size.
+
+Set the `size` value to match the figure's physical dimensions:
+
+```css
+@page {
+  margin: 0;
+  size: 180mm 120mm; /* full-width figure */
+}
+```
+
+Common sizes:
+
+| Figure Type | @page size |
+|------------|-----------|
+| Full width (double column) | `size: 180mm 120mm;` |
+| Single column | `size: 85mm 85mm;` |
+| 1.5 column | `size: 114mm 80mm;` |
+
+The `@page` size should match the `viewBox` aspect ratio (10 SVG units = 1 mm).
 
 ## Canvas Sizing Guidance
 
@@ -133,16 +164,12 @@ Use a figure-space coordinate system tied to intended final dimensions.
 
 Recommended mapping: **10 SVG units = 1 mm**
 
-Examples:
-
-| Target Size | viewBox |
-|------------|---------|
-| 180mm x 120mm (full width) | `0 0 1800 1200` |
-| 85mm x 85mm (single column square) | `0 0 850 850` |
-| 114mm x 80mm (1.5 column) | `0 0 1140 800` |
-| 180mm x 60mm (full width, short) | `0 0 1800 600` |
-
-Keep layout math simple and proportional.
+| Target Size | viewBox | @page size |
+|------------|---------|-----------|
+| 180mm x 120mm (full width) | `0 0 1800 1200` | `180mm 120mm` |
+| 85mm x 85mm (single column) | `0 0 850 850` | `85mm 85mm` |
+| 114mm x 80mm (1.5 column) | `0 0 1140 800` | `114mm 80mm` |
+| 180mm x 60mm (full width, short) | `0 0 1800 600` | `180mm 60mm` |
 
 ## Required Layers
 
@@ -153,7 +180,7 @@ Optional boundaries, white backplates, and panel background boxes. Use `class="p
 Contains placed SVG content (inlined), `<image>` raster assets, or placeholders.
 
 ### `creation-elements`
-Contains SVG content **created** by the skill from text descriptions — architecture diagrams, flowcharts, pipeline visualizations. Uses classes from `figure-base.css`: `diagram-node`, `diagram-text`, `diagram-connector`, `dimension-label`.
+Contains SVG content **created** by the skill from text descriptions — architecture diagrams, flowcharts, pipeline visualizations. Uses classes: `diagram-node`, `diagram-text`, `diagram-connector`, `dimension-label`. Add `data-editable` attribute to elements that should be interactive.
 
 ### `annotation-geometry`
 Contains arrows, boxes, brackets, scale bars, swatches, and connector lines. Uses classes: `annotation-line`, `connector-line`, `roi-box`.
@@ -164,21 +191,42 @@ Contains panel labels, legend text, dimension annotations, and callouts. Uses cl
 ### `review-guides`
 Contains optional alignment guides, panel bounds, or debug labels. Always uses `data-review-only="true"` attribute. Hidden in print/export via CSS.
 
-## Recommended Review Controls
+## The `data-editable` Attribute
+
+Add `data-editable` to any SVG element that should be interactive in edit mode:
+
+- `<rect data-editable>` — can be selected, dragged, resized
+- `<image data-editable>` — can be selected, dragged, resized
+- `<g data-editable>` — the group can be selected and dragged as a unit
+- `<text data-editable>` — can be double-clicked to edit content
+
+Apply `data-editable` to:
+- Panel frames and image panels
+- Diagram node groups (the `<g>` wrapping rect + text)
+- Panel labels and annotation text
+- Legend groups
+
+Do NOT apply `data-editable` to:
+- Arrowhead markers in `<defs>`
+- Review guides
+- Individual elements inside an already-editable `<g>`
+
+## Review Controls
 
 Keep controls minimal:
 
 - **Zoom In / Out** — scale the SVG viewport
 - **Fit to View** — reset to fit viewport width
 - **Toggle Guides** — show/hide the review-guides layer
-- **Export PDF** — show export instructions or trigger `window.print()`
+- **Edit** — toggle edit mode (enables select/drag/resize/text editing)
+- **Export PDF** — trigger `window.print()` for clean PDF output
 
-## Minimal Review JavaScript
+## Review JavaScript
 
 ```javascript
+/* === ZOOM CONTROLS === */
 let zoom = 1;
 const canvas = document.querySelector('.figure-canvas');
-const viewport = document.querySelector('.figure-viewport');
 
 function zoomIn() {
   zoom = Math.min(zoom * 1.25, 5);
@@ -200,32 +248,173 @@ function toggleGuides() {
 }
 
 function exportView() {
-  // Trigger browser print dialog for PDF export
   window.print();
 }
 ```
 
-Avoid large dependencies and avoid building a state-heavy application. The review is secondary to the figure itself.
+## Inline Editing JavaScript
 
-## Optional: Inline Editing Support
+Include this by default in all generated figures. It provides two capabilities:
 
-When the user requests inline editing capability, add JS-based text editing:
+### Text Editing (double-click)
 
 ```javascript
-// Enable click-to-edit on text elements
-document.querySelectorAll('.panel-label, .annotation-text, .diagram-text, .legend-text').forEach(el => {
-  el.style.cursor = 'pointer';
-  el.addEventListener('dblclick', function() {
-    const currentText = this.textContent;
-    const input = prompt('Edit text:', currentText);
-    if (input !== null) {
-      this.textContent = input;
-    }
+/* === TEXT EDITING === */
+document.querySelectorAll('text[data-editable]').forEach(el => {
+  el.addEventListener('dblclick', function(e) {
+    if (!document.body.classList.contains('edit-mode')) return;
+    e.stopPropagation();
+    const input = prompt('Edit text:', this.textContent);
+    if (input !== null) this.textContent = input;
   });
 });
 ```
 
-This is a lightweight approach. For more sophisticated editing, the primary loop remains: user feedback → Claude updates code → regenerate artifact.
+### Element Select, Drag, and Resize
+
+```javascript
+/* === ELEMENT EDITING === */
+let selected = null;
+let dragging = false;
+let dragStart = { x: 0, y: 0 };
+let elemStart = { x: 0, y: 0 };
+
+function toggleEdit() {
+  document.body.classList.toggle('edit-mode');
+  const btn = document.getElementById('editBtn');
+  btn.classList.toggle('active');
+  if (!document.body.classList.contains('edit-mode')) deselect();
+}
+
+function deselect() {
+  if (selected) selected.classList.remove('fig-selected');
+  selected = null;
+  // Remove any resize handles
+  document.querySelectorAll('.fig-resize-handle').forEach(h => h.remove());
+}
+
+// Click to select editable elements
+canvas.addEventListener('click', function(e) {
+  if (!document.body.classList.contains('edit-mode')) return;
+  const target = e.target.closest('[data-editable]');
+  deselect();
+  if (target) {
+    selected = target;
+    selected.classList.add('fig-selected');
+    addResizeHandle(target);
+  }
+});
+
+// Drag to move selected element
+canvas.addEventListener('mousedown', function(e) {
+  if (!selected || !document.body.classList.contains('edit-mode')) return;
+  const target = e.target.closest('[data-editable]');
+  if (target !== selected && !e.target.classList.contains('fig-resize-handle')) return;
+  if (e.target.classList.contains('fig-resize-handle')) return; // handled separately
+  dragging = true;
+  const pt = svgPoint(e);
+  dragStart = { x: pt.x, y: pt.y };
+  const tx = selected.transform?.baseVal?.getItem(0);
+  if (tx && tx.type === SVGTransform.SVG_TRANSFORM_TRANSLATE) {
+    elemStart = { x: tx.matrix.e, y: tx.matrix.f };
+  } else {
+    elemStart = {
+      x: parseFloat(selected.getAttribute('x') || 0),
+      y: parseFloat(selected.getAttribute('y') || 0)
+    };
+  }
+  e.preventDefault();
+});
+
+canvas.addEventListener('mousemove', function(e) {
+  if (!dragging || !selected) return;
+  const pt = svgPoint(e);
+  const dx = pt.x - dragStart.x;
+  const dy = pt.y - dragStart.y;
+  const tx = selected.transform?.baseVal?.getItem(0);
+  if (tx && tx.type === SVGTransform.SVG_TRANSFORM_TRANSLATE) {
+    tx.setTranslate(elemStart.x + dx, elemStart.y + dy);
+  } else if (selected.hasAttribute('x')) {
+    selected.setAttribute('x', elemStart.x + dx);
+    selected.setAttribute('y', elemStart.y + dy);
+  } else {
+    // Fallback: set transform
+    selected.setAttribute('transform', `translate(${elemStart.x + dx}, ${elemStart.y + dy})`);
+  }
+  // Update resize handle position
+  updateResizeHandle();
+});
+
+canvas.addEventListener('mouseup', function() { dragging = false; });
+
+// Delete selected element
+document.addEventListener('keydown', function(e) {
+  if (!selected || !document.body.classList.contains('edit-mode')) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (document.activeElement.tagName === 'INPUT') return;
+    selected.remove();
+    deselect();
+  }
+});
+
+// Helper: convert mouse event to SVG coordinates
+function svgPoint(e) {
+  const pt = canvas.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+  return pt.matrixTransform(canvas.getScreenCTM().inverse());
+}
+
+// Helper: add resize handle to bottom-right of selected element
+function addResizeHandle(el) {
+  document.querySelectorAll('.fig-resize-handle').forEach(h => h.remove());
+  const bbox = el.getBBox();
+  const handle = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  handle.setAttribute('class', 'fig-resize-handle');
+  handle.setAttribute('x', bbox.x + bbox.width - 6);
+  handle.setAttribute('y', bbox.y + bbox.height - 6);
+  handle.setAttribute('width', 12);
+  handle.setAttribute('height', 12);
+  handle.setAttribute('rx', 2);
+
+  let resizing = false, rStart = {}, origBBox = {};
+  handle.addEventListener('mousedown', function(e) {
+    e.stopPropagation();
+    resizing = true;
+    rStart = svgPoint(e);
+    origBBox = { w: bbox.width, h: bbox.height };
+  });
+  canvas.addEventListener('mousemove', function(e) {
+    if (!resizing) return;
+    const pt = svgPoint(e);
+    const dw = pt.x - rStart.x;
+    const dh = pt.y - rStart.y;
+    const rect = el.tagName === 'rect' ? el : el.querySelector('rect');
+    const img = el.tagName === 'image' ? el : el.querySelector('image');
+    if (rect) {
+      rect.setAttribute('width', Math.max(20, origBBox.w + dw));
+      rect.setAttribute('height', Math.max(20, origBBox.h + dh));
+    }
+    if (img) {
+      img.setAttribute('width', Math.max(20, origBBox.w + dw));
+      img.setAttribute('height', Math.max(20, origBBox.h + dh));
+    }
+    updateResizeHandle();
+  });
+  canvas.addEventListener('mouseup', function() { resizing = false; });
+
+  canvas.appendChild(handle);
+}
+
+function updateResizeHandle() {
+  if (!selected) return;
+  const handle = document.querySelector('.fig-resize-handle');
+  if (!handle) return;
+  const bbox = selected.getBBox();
+  handle.setAttribute('x', bbox.x + bbox.width - 6);
+  handle.setAttribute('y', bbox.y + bbox.height - 6);
+}
+```
 
 ## Modification Workflow
 
@@ -240,7 +429,8 @@ When revising an existing figure:
 
 For final delivery:
 
-- remove or hide `review-guides` (done automatically via `@media print`)
-- remove debug labels and placeholder fills
-- ensure text and overlay geometry remain crisp
+- review guides hidden automatically via `@media print`
+- editing UI (selection outline, resize handles) hidden via `@media print`
+- `@page { margin: 0 }` suppresses browser timestamps and file paths
+- verify the `@page size` matches the figure dimensions
 - verify the `viewBox` dimensions match the intended physical size

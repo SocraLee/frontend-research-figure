@@ -57,18 +57,15 @@ Invoke with `/auto-figures` in Claude Code, then describe what you need:
 **Graphical Abstract:**
 > "Create a graphical abstract for our ICLR paper on self-supervised learning."
 
-## Included Styles (8 Presets)
+## Included Styles (3 Presets)
 
 | Preset | Best For |
 |--------|----------|
-| Modern Conference | NeurIPS, ICML, ICLR |
-| Vibrant Technical | CVPR, ECCV, ICCV |
-| Classic Journal | Nature, Science, Cell, and their series |
-| Clean Minimal | Any venue (safest choice) |
-| Refined Scientific | High-end journals |
-| Swiss Clean | IEEE, ACM |
-| Dark Technical | Graphical abstracts, posters |
-| Whiteboard Sketch | Tutorials, blogs |
+| Top Conference | NeurIPS, ICML, ICLR, CVPR, ECCV, ACL, etc. |
+| Top Journal | Cell, Nature, Science (CNS) family |
+| Clean Minimal | Any venue (universal safe choice) |
+
+Want more styles? Fork this repo and add your own presets to `STYLE_PRESETS.md` — each preset is just a block of CSS variables.
 
 ## Architecture
 
@@ -77,7 +74,7 @@ Progressive disclosure: SKILL.md is loaded always; supporting files are loaded o
 | File | Purpose | Loaded When |
 |------|---------|-------------|
 | SKILL.md | Core workflow, phases, modes | Always |
-| STYLE_PRESETS.md | 8 aesthetic presets | Phase 2 |
+| STYLE_PRESETS.md | 3 aesthetic presets | Phase 2 |
 | LAYOUT_PATTERNS.md | 13 layout patterns | Phase 2 |
 | CREATION_PATTERNS.md | CS diagram creation | Phase 3 |
 | ANNOTATION_PATTERNS.md | Scientific overlays | Phase 3 |

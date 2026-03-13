@@ -3,13 +3,13 @@ name: auto-figures
 description: "Create and assemble publication-ready scientific figures for CS research. Builds multi-panel layouts, creates architecture/pipeline/flowchart diagrams from descriptions, and exports vector PDF. Use when the user wants to build, revise, or create a research figure, graphical abstract, or methods diagram."
 ---
 
-# Frontend Figures
+# Auto Figures
 
 Create and assemble scientific figures in a browser-friendly, SVG-first workflow. Replaces Adobe Illustrator for the narrow but high-value task of assembling panels, aligning layouts, and creating CS diagrams.
 
 ## Core Principles
 
-1. **Show, Don't Tell** — generate 2-3 visual previews for the user to react to. People discover what they want by seeing it, not by answering abstract questions.
+1. **Show first, Ask then** — generate 2-3 visual previews for the user to react to. People discover what they want by seeing it, not by answering abstract questions.
 2. **Create AND Assemble** — create CS-domain diagrams (architectures, pipelines, flowcharts) from text descriptions. Assemble external assets (plots, photos, experimental results) from provided files. Never fabricate scientific data or experimental results.
 3. **Story First** — every figure tells a story within the paper. Understand the narrative before proposing layouts.
 4. **SVG-First, Vector-Safe** — preserve vector fidelity throughout. All created elements must remain vector. Export to PDF with vectors intact.
@@ -57,7 +57,7 @@ Determine which mode applies:
 
 - **Mode A: New Figure (Assembly + Creation)** — build a figure that may combine created diagrams with provided assets. Go to Phase 1.
 - **Mode B: Existing Figure Revision** — revise a prior HTML/SVG figure artifact. Read it first, then go to Phase 4.
-- **Mode C: Standalone Diagram Creation** — create a single CS diagram (architecture, pipeline, flowchart) without multi-panel assembly. Streamlined path: brief Phase 1 then directly to Phase 3 (creation).
+- **Mode C: Standalone Diagram Creation** — create a single CS diagram (architecture, pipeline, flowchart) without multi-panel assembly. Streamlined path: brief Phase 1 and Phase 2 then go to Phase 3.
 
 If the request mentions existing HTML/SVG, inspect that artifact before proposing changes.
 
@@ -100,11 +100,11 @@ If the user provides assets, classify each as:
 - raster image (PNG/JPEG)
 - placement-only (PDF)
 
-For Mode C (standalone diagram), only Questions 1 and 3 are needed. Skip layout phases and go directly to creation.
+For Mode C (standalone diagram), only Questions 1 and 3 are needed.
 
 ---
 
-## Phase 2: Style Discovery (Show, Don't Tell)
+## Phase 2: Style Discovery (Show first, ask then)
 
 This is the critical visual discovery phase. Most people cannot articulate design preferences in words.
 
@@ -118,10 +118,9 @@ Save previews to `.claude-design/figure-previews/` (style-a.html, style-b.html, 
 
 | Venue | Suggested Presets to Preview |
 |-------|------------------------------|
-| Top CS conference | Modern Conference, Vibrant Technical, Clean Minimal |
-| Nature / Science / Cell | Classic Journal, Refined Scientific, Swiss Clean |
-| IEEE / ACM journal | Swiss Clean, Modern Conference, Clean Minimal |
-| Preprint / arXiv | Modern Conference, Vibrant Technical, Clean Minimal |
+| Top CS conference | Top Conference, Clean Minimal |
+| Nature / Science / Cell | Top Journal, Clean Minimal |
+| Other / arXiv | Clean Minimal, Top Conference |
 
 Open each preview automatically for the user.
 
@@ -132,16 +131,31 @@ Which approach do you prefer? Options: Style A: [Name] / Style B: [Name] / Style
 
 If "Mix elements," ask for specifics.
 
-### Step 2.3: Layout Proposals (Multi-Panel Figures Only)
+### Step 2.3: Layout Proposals
 
-If the figure has multiple panels, generate **2-3 layout option previews** — lightweight HTML showing panel arrangement as labeled rectangles with the chosen style applied.
+#### Multi-Panel Figures (Mode A)
+
+Generate **2-3 layout option previews** — lightweight HTML showing panel arrangement as labeled rectangles with the chosen style applied.
 
 Read [LAYOUT_PATTERNS.md](LAYOUT_PATTERNS.md) for available patterns.
 
 Ask (header: "Layout"):
 Which arrangement works best? Options: Layout A: [Name] / Layout B: [Name] / Layout C: [Name]
 
-For Mode C (standalone diagram), skip this step entirely.
+#### Standalone Diagrams (Mode C)
+
+Even without multi-panel layout, a standalone diagram has its own internal layout (block placement, flow direction, grouping). Generate **1-2 wireframe previews** — lightweight HTML showing the diagram's spatial structure with brief placeholder text labels instead of final content.
+
+The wireframe should show:
+- approximate positions and relative sizes of major blocks
+- flow direction (left-to-right, top-to-bottom, etc.)
+- grouping boundaries (which blocks belong together)
+- where connectors and annotations will go
+
+Use simple labeled rectangles and arrows — no styling detail yet, just spatial structure. This validates the diagram's information architecture before investing in the full creation.
+
+Ask (header: "Structure"):
+Does this layout capture the right structure? Options: Looks good / Adjust flow direction / Rearrange blocks / Add or remove components
 
 ---
 
@@ -156,7 +170,7 @@ Before generating, read these supporting files:
 
 1. Place asset panels (SVG inlined where possible, raster as `<image>` elements)
 2. Apply consistent panel framing using the chosen style preset
-3. Add panel labels (A, B, C...)
+3. Add panel labels (a, b, c...)
 4. Add annotations (arrows, brackets, legends, dimension labels)
 5. Ensure consistent typography and stroke widths across the figure
 
@@ -201,8 +215,10 @@ The generated HTML must:
 - clearly show panel boundaries when useful
 - optionally display review guides / alignment helpers
 - support zooming for inspection
+- include inline editing: double-click text to edit, click elements to select/drag/resize in edit mode
+- add `data-editable` attribute to panels, diagram nodes, annotation text, and other interactive elements
 - keep content readable at the intended figure size
-- include a toolbar with zoom controls, guide toggles, and export hints
+- include a toolbar with zoom controls, guide toggles, edit mode toggle, and export button
 
 ---
 
@@ -232,6 +248,7 @@ Never silently make the figure denser if readability will suffer.
 
 Before final delivery, read [EXPORT_RULES.md](EXPORT_RULES.md) and verify:
 
+- `@page { margin: 0; size: WIDTHmm HEIGHTmm; }` is set matching the figure dimensions (suppresses browser timestamps/paths in PDF)
 - vector elements remain vector where expected
 - raster assets have sufficient effective DPI at final placed size
 - fonts are consistent and safe for the target venue
@@ -248,9 +265,9 @@ Provide PDF export instructions appropriate to the user's platform. If there are
 2. **Open** — launch the final figure HTML in the browser
 3. **Summarize** — tell the user:
    - file location, chosen style name, panel count
-   - PDF export command (browser Cmd+P, or Chrome headless, or cairosvg)
-   - how to request revisions
-   - if inline editing was included: how to toggle it
+   - PDF export: `Cmd+P` → margins "None" → Save as PDF (no browser watermarks thanks to `@page` rule)
+   - inline editing: click "Edit" button to toggle edit mode; double-click text to edit; click elements to select/drag/resize
+   - how to request further revisions via Claude
 
 ---
 
@@ -266,7 +283,9 @@ Start by reading and understanding the present structure. Make minimum necessary
 
 ### Mode C: Standalone Diagram Creation
 
-Streamlined flow: brief Phase 1 (story + venue only) → Phase 2 (style only, no layout) → Phase 3 (creation path) → Phase 5 → Phase 6
+Full flow: Phase 1 (story + venue) → Phase 2 (style + wireframe layout) → Phase 3 (creation path) → Phase 5 → Phase 6
+
+The wireframe step (Phase 2.3) is important even for standalone diagrams: it validates block positions, flow direction, and grouping before the full diagram is created. Use brief placeholder labels (e.g., "Encoder", "Loss", "Data") instead of final content.
 
 Use more design freedom than standard paper figures. Allowed embellishments:
 - color-coded blocks and stages
@@ -302,8 +321,8 @@ A successful result is:
 
 | File | Purpose | When to Read |
 |------|---------|-------------|
-| [STYLE_PRESETS.md](STYLE_PRESETS.md) | 8 venue-aware aesthetic presets with colors, fonts, and CSS variables | Phase 2 (style discovery) |
-| [LAYOUT_PATTERNS.md](LAYOUT_PATTERNS.md) | 12+ layout composition patterns for multi-panel figures | Phase 2 (layout proposals) |
+| [STYLE_PRESETS.md](STYLE_PRESETS.md) | 3 focused aesthetic presets (Top Conference, Top Journal, Clean Minimal) | Phase 2 (style discovery) |
+| [LAYOUT_PATTERNS.md](LAYOUT_PATTERNS.md) | 13 layout composition patterns for multi-panel figures | Phase 2 (layout proposals) |
 | [CREATION_PATTERNS.md](CREATION_PATTERNS.md) | SVG creation guidance for CS diagrams (architectures, pipelines, flowcharts) | Phase 3 (creation path) |
 | [ANNOTATION_PATTERNS.md](ANNOTATION_PATTERNS.md) | Scientific annotation overlays and labeling rules | Phase 3 (assembly) |
 | [EXPORT_RULES.md](EXPORT_RULES.md) | Publication-safe export, vector PDF methods, venue requirements | Phase 5 (export) |
