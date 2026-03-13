@@ -100,6 +100,19 @@ If the user provides assets, classify each as:
 - raster image (PNG/JPEG)
 - placement-only (PDF)
 
+### Handling Input SVG Assets
+
+**Do NOT read the full content of input SVG files.** A single matplotlib plot SVG can be 50-100KB (5K-15K tokens) of path data and tick labels — reading it wastes context and provides no useful information.
+
+Instead:
+1. **Read only the first 5-10 lines** to extract `viewBox` / `width` / `height` for sizing
+2. **Convert to PNG for visual understanding** if you need to see what the plot looks like:
+   ```bash
+   /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome \
+     --headless --screenshot=preview.png --window-size=800,600 input.svg
+   ```
+3. **Inline the SVG as-is** into the figure HTML without parsing internal elements
+
 For Mode C (standalone diagram), only Questions 1 and 3 are needed.
 
 ---
