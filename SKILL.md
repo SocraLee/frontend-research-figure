@@ -1,0 +1,312 @@
+---
+name: auto-figures
+description: "Create and assemble publication-ready scientific figures for CS research. Builds multi-panel layouts, creates architecture/pipeline/flowchart diagrams from descriptions, and exports vector PDF. Use when the user wants to build, revise, or create a research figure, graphical abstract, or methods diagram."
+---
+
+# Frontend Figures
+
+Create and assemble scientific figures in a browser-friendly, SVG-first workflow. Replaces Adobe Illustrator for the narrow but high-value task of assembling panels, aligning layouts, and creating CS diagrams.
+
+## Core Principles
+
+1. **Show, Don't Tell** — generate 2-3 visual previews for the user to react to. People discover what they want by seeing it, not by answering abstract questions.
+2. **Create AND Assemble** — create CS-domain diagrams (architectures, pipelines, flowcharts) from text descriptions. Assemble external assets (plots, photos, experimental results) from provided files. Never fabricate scientific data or experimental results.
+3. **Story First** — every figure tells a story within the paper. Understand the narrative before proposing layouts.
+4. **SVG-First, Vector-Safe** — preserve vector fidelity throughout. All created elements must remain vector. Export to PDF with vectors intact.
+5. **Publication Awareness** — typography, line weights, colors, and spacing must be appropriate for the target venue (journal vs. conference, single vs. double column).
+
+## Capability Boundaries
+
+### Will Create in SVG (from text descriptions)
+
+- deep learning model architecture diagrams (layers, skip connections, attention heads)
+- training / inference pipeline visualizations
+- system architecture diagrams (client-server, microservices, data flow)
+- algorithm flowcharts and decision trees
+- comparison tables and benchmark result layouts
+- method overview schematics
+- graphical abstracts for CS papers
+- data processing pipelines
+- ablation study result layouts
+
+### Expects as Input Assets (will NOT create)
+
+- experimental result plots (matplotlib, seaborn, etc. — user provides SVG/PNG)
+- photographs, microscopy, medical imaging
+- complex biological / chemical illustrations
+- hand-drawn sketches or artistic illustrations
+- 3D renderings or CAD outputs
+- geographic maps or satellite imagery
+
+**The dividing line:** if the visual encodes measured data that must be scientifically accurate, it must come from the user. If the visual encodes structure or process that can be faithfully described in text, the skill creates it.
+
+## Non-Goals
+
+Do not treat this skill as:
+
+- a full illustration product (use Illustrator for freeform artistic work)
+- a full arbitrary-PDF editor
+- a substitute for generating actual experimental data or plots
+- a tool for complex biomedical diagrams (cells, molecules, anatomical structures) — these should be input assets
+
+---
+
+## Phase 0: Detect Mode
+
+Determine which mode applies:
+
+- **Mode A: New Figure (Assembly + Creation)** — build a figure that may combine created diagrams with provided assets. Go to Phase 1.
+- **Mode B: Existing Figure Revision** — revise a prior HTML/SVG figure artifact. Read it first, then go to Phase 4.
+- **Mode C: Standalone Diagram Creation** — create a single CS diagram (architecture, pipeline, flowchart) without multi-panel assembly. Streamlined path: brief Phase 1 then directly to Phase 3 (creation).
+
+If the request mentions existing HTML/SVG, inspect that artifact before proposing changes.
+
+---
+
+## Phase 1: Story & Content Discovery
+
+Replace interrogation with structured, story-driven questions. **Ask ALL questions in a single AskUserQuestion call:**
+
+**Question 1 — Paper Context** (header: "Story"):
+What is your paper about, and what story does this figure tell? Options:
+- "Shows how our method works" — Architecture / pipeline / approach
+- "Shows what we achieved" — Results / comparisons / ablations
+- "Shows both method + results" — Combined overview figure
+- "Visual summary" — Graphical abstract / teaser figure
+
+**Question 2 — Content Sources** (header: "Materials", multiSelect: true):
+What materials do you have? Options:
+- "Result plots (SVG/PNG from matplotlib, etc.)"
+- "Photographs or experimental images"
+- "Text description of architecture/pipeline to create"
+- "Rough sketch or existing figure to improve"
+
+**Question 3 — Target Venue** (header: "Venue"):
+Where is this being published? Options:
+- "Top CS conference (NeurIPS, ICML, ICLR, CVPR, ECCV, ACL, etc.)"
+- "Nature / Science / Cell family"
+- "IEEE / ACM journal"
+- "Preprint / arXiv / not sure"
+
+**Question 4 — Column Width** (header: "Width"):
+Figure width constraint? Options:
+- "Single column (~85mm / 3.3in)"
+- "1.5 column (~114mm / 4.5in)"
+- "Full width / double column (~180mm / 7in)"
+- "Not sure — suggest for me"
+
+If the user provides assets, classify each as:
+- editable vector (SVG)
+- raster image (PNG/JPEG)
+- placement-only (PDF)
+
+For Mode C (standalone diagram), only Questions 1 and 3 are needed. Skip layout phases and go directly to creation.
+
+---
+
+## Phase 2: Style Discovery (Show, Don't Tell)
+
+This is the critical visual discovery phase. Most people cannot articulate design preferences in words.
+
+### Step 2.1: Generate Style Previews
+
+Read [STYLE_PRESETS.md](STYLE_PRESETS.md) for available presets.
+
+Based on the venue from Phase 1, generate **2-3 single-panel HTML preview files** showing different aesthetic directions. Each preview should use the user's described content (simplified or placeholder-based) to show a representative mock figure.
+
+Save previews to `.claude-design/figure-previews/` (style-a.html, style-b.html, style-c.html). Each should be self-contained, ~50-150 lines, showing the figure concept in that style.
+
+| Venue | Suggested Presets to Preview |
+|-------|------------------------------|
+| Top CS conference | Modern Conference, Vibrant Technical, Clean Minimal |
+| Nature / Science / Cell | Classic Journal, Refined Scientific, Swiss Clean |
+| IEEE / ACM journal | Swiss Clean, Modern Conference, Clean Minimal |
+| Preprint / arXiv | Modern Conference, Vibrant Technical, Clean Minimal |
+
+Open each preview automatically for the user.
+
+### Step 2.2: User Picks Style
+
+Ask (header: "Style"):
+Which approach do you prefer? Options: Style A: [Name] / Style B: [Name] / Style C: [Name] / Mix elements
+
+If "Mix elements," ask for specifics.
+
+### Step 2.3: Layout Proposals (Multi-Panel Figures Only)
+
+If the figure has multiple panels, generate **2-3 layout option previews** — lightweight HTML showing panel arrangement as labeled rectangles with the chosen style applied.
+
+Read [LAYOUT_PATTERNS.md](LAYOUT_PATTERNS.md) for available patterns.
+
+Ask (header: "Layout"):
+Which arrangement works best? Options: Layout A: [Name] / Layout B: [Name] / Layout C: [Name]
+
+For Mode C (standalone diagram), skip this step entirely.
+
+---
+
+## Phase 3: Assembly & Creation
+
+Before generating, read these supporting files:
+- [figure-template.md](figure-template.md) — HTML/SVG structure
+- [figure-base.css](figure-base.css) — baseline styles (include in full)
+- [ANNOTATION_PATTERNS.md](ANNOTATION_PATTERNS.md) — scientific overlays
+
+### Assembly Path (for provided assets)
+
+1. Place asset panels (SVG inlined where possible, raster as `<image>` elements)
+2. Apply consistent panel framing using the chosen style preset
+3. Add panel labels (A, B, C...)
+4. Add annotations (arrows, brackets, legends, dimension labels)
+5. Ensure consistent typography and stroke widths across the figure
+
+### Creation Path (for described content)
+
+Read [CREATION_PATTERNS.md](CREATION_PATTERNS.md) for CS diagram creation guidance.
+
+1. Parse the text description into structural components
+2. Select the appropriate creation pattern
+3. Generate SVG elements using the building block library
+4. Apply the chosen style preset's color palette and typography
+5. Add dimension annotations and labels as needed
+
+### Combined Path (most common for CS papers)
+
+Typical example:
+- Panel A: Created architecture diagram (from description)
+- Panels B-D: Assembled result plots (from user's SVG/PNG)
+- This naturally maps to "Schematic Top, Results Bottom" or "Hero + Supporting Column" layouts
+
+### Assembly Rules
+
+1. Include the full contents of `figure-base.css` with the chosen preset's variable overrides
+2. Follow the DOM structure from `figure-template.md`
+3. Use native SVG for all created content: text, arrows, boxes, connectors, legend swatches
+4. Keep raster panels as image assets; do not rasterize vector content
+5. Prefer simple, robust SVG primitives over fragile browser-only effects
+6. Keep the figure visually restrained unless the user explicitly wants a designed graphical abstract
+
+### Scientific Figure Style Defaults
+
+- Sans-serif fonts only unless the user explicitly requests otherwise
+- Panel labels must be unambiguous and consistently placed
+- Legends must be compact, aligned, and visually subordinate to the main content
+- Stroke widths and font sizes must be consistent across the full figure
+- Avoid flashy gradients, glows, excessive shadows, and decorative animation in paper figures
+
+### Review Artifact Requirements
+
+The generated HTML must:
+- render in a browser with no build step
+- clearly show panel boundaries when useful
+- optionally display review guides / alignment helpers
+- support zooming for inspection
+- keep content readable at the intended figure size
+- include a toolbar with zoom controls, guide toggles, and export hints
+
+---
+
+## Phase 4: Revision Rules
+
+When revising an existing figure:
+
+1. Preserve the overall object structure where possible.
+2. Before moving panels, identify the alignment system already in use.
+3. When the user asks for "cleaner" or "better balanced," prefer:
+   - consistent gutters
+   - aligned panel edges
+   - unified label positions
+   - simpler legend placement
+   - reduced visual clutter
+4. When adding annotations, keep them in a dedicated overlay layer.
+5. If a requested change would create crowding, propose:
+   - split into an extra panel
+   - move legend externally
+   - reduce nonessential annotation density
+
+Never silently make the figure denser if readability will suffer.
+
+---
+
+## Phase 5: Export Safety Check
+
+Before final delivery, read [EXPORT_RULES.md](EXPORT_RULES.md) and verify:
+
+- vector elements remain vector where expected
+- raster assets have sufficient effective DPI at final placed size
+- fonts are consistent and safe for the target venue
+- no fragile export constructs (no `foreignObject`, no complex CSS filters)
+- line weights remain legible at intended print size
+
+Provide PDF export instructions appropriate to the user's platform. If there are tradeoffs or uncertainties, say so explicitly.
+
+---
+
+## Phase 6: Delivery
+
+1. **Clean up** — delete `.claude-design/figure-previews/` if it exists
+2. **Open** — launch the final figure HTML in the browser
+3. **Summarize** — tell the user:
+   - file location, chosen style name, panel count
+   - PDF export command (browser Cmd+P, or Chrome headless, or cairosvg)
+   - how to request revisions
+   - if inline editing was included: how to toggle it
+
+---
+
+## Mode-Specific Guidance
+
+### Mode A: New Figure (Assembly + Creation)
+
+Full flow: Phase 1 → Phase 2 → Phase 3 → review → Phase 4 (if revisions) → Phase 5 → Phase 6
+
+### Mode B: Existing Figure Revision
+
+Start by reading and understanding the present structure. Make minimum necessary coordinated changes. Skip Phases 1-2; go directly to Phase 4.
+
+### Mode C: Standalone Diagram Creation
+
+Streamlined flow: brief Phase 1 (story + venue only) → Phase 2 (style only, no layout) → Phase 3 (creation path) → Phase 5 → Phase 6
+
+Use more design freedom than standard paper figures. Allowed embellishments:
+- color-coded blocks and stages
+- subtle background shading for grouping
+- dimension annotations
+- mild accent color coding
+
+---
+
+## Hard Constraints
+
+- Do not fabricate scientific data, experimental results, or statistical values.
+- Do not rasterize the whole figure unless the user explicitly asks for raster output.
+- Do not use `foreignObject`, complex CSS filters, or browser-only effects that break PDF export.
+- Do not let optional UI polish interfere with the main assembly/creation task.
+- Do not confuse browser review convenience with publication deliverable quality.
+- Do not claim arbitrary imported PDFs are fully editable.
+
+## Success Criteria
+
+A successful result is:
+
+- **scientifically faithful** to provided materials and descriptions
+- **structurally clean** with clear organization and consistent alignment
+- **easy to review** in browser with zoom and guides
+- **easy to revise** through the skill loop (user feedback → code update → regenerate)
+- **publication-aware** in export decisions (vector PDF, DPI, fonts, venue conventions)
+- **story-driven** — the figure clearly communicates its intended narrative
+
+---
+
+## Supporting Files
+
+| File | Purpose | When to Read |
+|------|---------|-------------|
+| [STYLE_PRESETS.md](STYLE_PRESETS.md) | 8 venue-aware aesthetic presets with colors, fonts, and CSS variables | Phase 2 (style discovery) |
+| [LAYOUT_PATTERNS.md](LAYOUT_PATTERNS.md) | 12+ layout composition patterns for multi-panel figures | Phase 2 (layout proposals) |
+| [CREATION_PATTERNS.md](CREATION_PATTERNS.md) | SVG creation guidance for CS diagrams (architectures, pipelines, flowcharts) | Phase 3 (creation path) |
+| [ANNOTATION_PATTERNS.md](ANNOTATION_PATTERNS.md) | Scientific annotation overlays and labeling rules | Phase 3 (assembly) |
+| [EXPORT_RULES.md](EXPORT_RULES.md) | Publication-safe export, vector PDF methods, venue requirements | Phase 5 (export) |
+| [figure-template.md](figure-template.md) | HTML/SVG DOM structure template | Phase 3 (generation) |
+| [figure-base.css](figure-base.css) | Baseline CSS with preset variable system — include in full | Phase 3 (generation) |
+| [scripts/check_figure_assets.py](scripts/check_figure_assets.py) | Asset scanning and DPI estimation utility | When user has local assets |

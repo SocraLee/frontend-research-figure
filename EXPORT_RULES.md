@@ -1,0 +1,202 @@
+# Export Rules for Frontend Figures
+
+Publication-aware export guidance with vector PDF as the primary output target.
+
+## Primary Export Philosophy
+
+- keep vector elements vector — text, lines, shapes must survive as paths in PDF
+- keep raster elements at sufficient effective resolution
+- avoid fragile browser-only constructs when export reliability matters
+- the generated HTML is the review artifact; the PDF is the publication deliverable
+
+## Preferred Output Order
+
+1. **PDF (vector)** — primary deliverable for manuscripts. Must preserve vector fidelity.
+2. **SVG** — for further editing in Illustrator/Inkscape if needed.
+3. **Raster (PNG)** — only when explicitly requested or for web/social media use.
+
+---
+
+## Vector PDF Export Methods
+
+### Method 1: Browser Print-to-PDF (simplest)
+
+1. Open the figure HTML in Chrome/Safari
+2. `Cmd+P` (macOS) or `Ctrl+P` (Windows/Linux)
+3. Set destination to "Save as PDF"
+4. Set margins to "None"
+5. Disable "Headers and footers"
+6. Save
+
+The `@media print` styles in `figure-base.css` automatically hide the review toolbar, guides, and viewport decorations.
+
+**Limitations:** May add slight margins. Some SVG features may not render perfectly.
+
+### Method 2: Chrome Headless (scriptable, recommended)
+
+```bash
+# macOS
+/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome \
+  --headless --print-to-pdf=figure.pdf --no-margins --no-pdf-header-footer figure.html
+
+# Linux
+google-chrome --headless --print-to-pdf=figure.pdf --no-margins --no-pdf-header-footer figure.html
+```
+
+**Best for:** Reproducible, consistent PDF output. Suitable for CI/CD pipelines.
+
+### Method 3: cairosvg (for pure SVG files)
+
+```bash
+pip install cairosvg
+cairosvg figure.svg -o figure.pdf
+```
+
+**Best for:** When the figure is a standalone SVG (not embedded in HTML). Highest vector fidelity.
+
+**Limitation:** Does not process HTML/CSS — only works with pure SVG input.
+
+### Method 4: Puppeteer Script (advanced)
+
+```javascript
+const puppeteer = require('puppeteer');
+const browser = await puppeteer.launch();
+const page = await browser.newPage();
+await page.goto('file:///path/to/figure.html', {waitUntil: 'networkidle0'});
+await page.pdf({
+  path: 'figure.pdf',
+  width: '180mm',
+  height: '120mm',
+  printBackground: true,
+  margin: {top: 0, right: 0, bottom: 0, left: 0}
+});
+await browser.close();
+```
+
+**Best for:** Precise dimension control.
+
+---
+
+## SVG Safety Rules for PDF Export
+
+### Prefer (safe for PDF)
+
+- `<text>` — text remains selectable and vector in PDF
+- `<path>` — arbitrary shapes, clean paths
+- `<rect>`, `<line>`, `<polyline>`, `<polygon>` — simple geometry
+- `<image>` — embedded raster content (PNG/JPEG)
+- `<g>` — grouping
+- simple `<clipPath>` — basic clipping
+- `<marker>` — arrowheads
+- `<linearGradient>`, `<radialGradient>` — simple gradients
+
+### Avoid or Minimize (may break in PDF)
+
+- `foreignObject` — **NEVER use for important content.** Text inside `foreignObject` may be rasterized or lost in PDF.
+- complex `<filter>` elements — blur, drop-shadow, feComposite chains may rasterize
+- heavy blur/shadow pipelines — use simple strokes instead of shadows
+- deeply nested transforms — flatten where possible
+- browser-specific CSS tricks — `backdrop-filter`, CSS `filter()`, `-webkit-*` properties
+- CSS `background-image` on SVG elements — use SVG `<pattern>` or `<image>` instead
+- `transform-origin` combined with percentage-based positioning — behavior varies
+
+### Text Rules
+
+- Use `<text>` elements, never `<div>` inside `foreignObject` for figure text
+- Set `font-family` directly on each `<text>` element or via CSS class
+- Use `text-anchor` and `dominant-baseline` for positioning
+- Avoid relying on CSS `line-height` or `white-space` for SVG text layout
+
+---
+
+## Important Clarification: DPI/PPI
+
+A vector figure is not meaningfully defined by a fixed PPI value.
+
+- **PPI / DPI constraints only apply to raster content** (PNG, JPEG images placed in the figure)
+- Vector text, lines, boxes, arrows, and shapes have infinite resolution — they scale perfectly
+- When a journal asks for "300 DPI figures," they mean raster content. Vector elements are always acceptable.
+
+## Raster Resolution Check
+
+For each raster asset placed in the figure:
+
+1. Know the asset's pixel dimensions (e.g., 1200 x 800 px)
+2. Know its placed size in the figure (e.g., 90mm x 60mm)
+3. Calculate effective DPI: `pixel_dimension / (placed_mm / 25.4)`
+4. Example: 1200px / (90mm / 25.4) = 1200 / 3.543 = 339 DPI ✓
+
+Warn the user when effective DPI is below target:
+
+| Content Type | Minimum DPI |
+|-------------|-------------|
+| Photographs, microscopy | 300 |
+| Mixed line + raster | 300-600 |
+| Screenshots, UI captures | 150 (acceptable for supplementary) |
+| Pure line art | Must remain vector |
+
+---
+
+## Font Rules
+
+- use a small, conservative sans-serif set
+- keep figure-wide font choices consistent
+- avoid `foreignObject` for text
+- do not rely on exotic web fonts for publication deliverables unless the user explicitly accepts the risk
+- when using Google Fonts, embed via `@import` or `<link>` — they will be available for browser-to-PDF export
+- for maximum safety, use system fonts (Helvetica, Arial)
+
+---
+
+## Venue-Specific Export Requirements
+
+| Venue | Format | DPI (raster) | Max File Size | Color Space | Notes |
+|-------|--------|-------------|---------------|-------------|-------|
+| NeurIPS / ICML / ICLR | PDF | 300+ | No limit | RGB | Embedded in LaTeX via `\includegraphics` |
+| CVPR / ECCV / ICCV | PDF | 300+ | No limit | RGB | Embedded in LaTeX |
+| ACL / EMNLP | PDF | 300+ | No limit | RGB | Embedded in LaTeX |
+| Nature / Science / Cell | PDF or EPS | 300+ | 5MB | RGB or CMYK | May require specific dimensions |
+| IEEE Transactions | PDF or EPS | 300+ | Varies | RGB or CMYK | Check specific journal guidelines |
+| ACM (CHI, etc.) | PDF | 300+ | No limit | RGB | Embedded in LaTeX or Word |
+| arXiv preprint | PDF | 200+ | 10MB total | RGB | More lenient, but quality still matters |
+
+---
+
+## Final Delivery Checklist
+
+Before declaring the figure complete:
+
+- [ ] Panel labels are crisp, aligned, and consistently placed
+- [ ] Annotation strokes are consistent across the figure
+- [ ] Legends are readable and not competing with panels
+- [ ] All text uses `<text>` elements (no `foreignObject`)
+- [ ] No `foreignObject`, complex filters, or fragile CSS remains
+- [ ] Raster assets meet effective DPI expectations at placed size
+- [ ] Fonts are from the safe list or explicitly accepted by the user
+- [ ] No review-only guides remain in the final output
+- [ ] The figure is readable at the actual intended width
+- [ ] PDF export tested: vectors remain vector, text is selectable
+- [ ] Colors are consistent with the chosen style preset
+
+## Post-Export Verification
+
+After generating the PDF:
+
+1. Open in a PDF viewer that shows vector/raster status (e.g., Acrobat, Illustrator)
+2. Zoom to 400% — text and lines should remain crisp (vector)
+3. Select text with the text tool — it should be selectable (not rasterized)
+4. Check that raster images are not upscaled or blurry
+5. Verify overall dimensions match the target (single column, double column, etc.)
+
+## If the User Requests Raster Output
+
+When exporting a raster final figure (PNG):
+
+- use the target physical dimensions first
+- then calculate the pixel output needed for the requested DPI
+- example: 180mm wide at 300 DPI = 180/25.4 * 300 = 2126 px wide
+- be explicit about any vector-to-raster tradeoffs
+
+## Honesty Requirement
+
+If export confidence is partial because of mixed assets, PDF limitations, or uncertain journal requirements, say so explicitly instead of overstating certainty. It is better to flag a potential issue than to deliver a figure that fails journal submission.
