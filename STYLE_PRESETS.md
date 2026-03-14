@@ -1,15 +1,15 @@
 # Style Presets for Auto Figures
 
-3 focused presets covering the two most important academic venues (top CS conferences and CNS journals) plus a universal fallback.
+4 focused presets covering the top-tier CS venues and CNS journals, plus a universal fallback.
 
 **To add your own presets:** Fork this skill and add new presets following the same CSS variable convention. Every preset overrides the same `:root` variables defined in `figure-base.css`.
 
 ---
 
-## 1. Top Conference
+## 1. ML Conference
 
-**Best for:** NeurIPS, ICML, ICLR, CVPR, ECCV, ICCV, ACL, EMNLP, and other top CS conferences
-**Vibe:** Polished, trustworthy, contemporary
+**Best for:** NeurIPS, ICML, ICLR
+**Vibe:** Clean, modern, diagram-forward
 
 **Typography:**
 - Font: Arial (700 for labels, 400 for body)
@@ -41,12 +41,12 @@
 ```
 
 **Signature Elements:**
-- Clean lines with generous whitespace
+- Architecture diagrams dominate — generous whitespace around blocks
 - Rounded corners (rx=6) on diagram nodes
 - Subtle colored header bars on architecture blocks
-- Panel labels bold uppercase, placed outside content top-left
-- Single-pixel panel frame borders
+- Panel labels bold, placed outside content top-left
 - Category colors used for semantic grouping in diagrams
+- Full width (~5.5in / 140mm) is standard
 
 **Line Weights:**
 - Diagram connectors: 2px
@@ -56,7 +56,58 @@
 
 ---
 
-## 2. Top Journal
+## 2. Vision Conference
+
+**Best for:** CVPR, ECCV
+**Vibe:** Visual, image-forward, comparison-ready
+
+**Typography:**
+- Font: Arial (700 for labels, 400 for body)
+- 3-tier sizes: 8pt labels / 7pt body / 6pt annotation
+
+**Colors:**
+```css
+:root {
+  --fig-bg: #ffffff;
+  --fig-ink: #1a1a1a;
+  --fig-accent: #0891b2;
+  --fig-muted: #6b7280;
+  --fig-line: #d1d5db;
+  --fig-node-fill: rgba(8, 145, 178, 0.10);
+  --fig-node-stroke: #0891b2;
+  --fig-cat-1: #0891b2;  /* teal */
+  --fig-cat-2: #dc2626;  /* red */
+  --fig-cat-3: #059669;  /* green */
+  --fig-cat-4: #d97706;  /* amber */
+  --fig-cat-5: #7c3aed;  /* purple */
+  --fig-font-label: Arial, Helvetica, sans-serif;
+  --fig-font-body: Arial, Helvetica, sans-serif;
+  --fig-label-size: 28px;       /* ~8pt */
+  --fig-body-size: 25px;        /* ~7pt */
+  --fig-annotation-size: 21px;  /* ~6pt */
+  --fig-stroke-width: 1.5;
+  --fig-panel-label-weight: 700;
+}
+```
+
+**Signature Elements:**
+- Image-heavy figures: comparison grids, qualitative result rows, attention/feature map overlays
+- Tighter panel spacing — images should be close for easy comparison
+- Thin borders (1px) to not distract from image content
+- Method name labels above or below image columns
+- "Ours" column highlighted with accent color border or background
+- ROI zoom insets common for detail comparison
+- Full or half width depending on content
+
+**Line Weights:**
+- Diagram connectors: 1.5px
+- Panel frames: 1px
+- Annotation arrows: 1.5px
+- ROI boxes: 1.5px
+
+---
+
+## 3. CNS Journal
 
 **Best for:** Cell, Nature, Science (CNS) family
 **Vibe:** Authoritative, restrained, publication-traditional
@@ -95,7 +146,6 @@
 - Thin rules separating panels
 - Compact, subordinate legends
 - Restrained everything — no decorative elements
-- Smaller font sizes than conference presets
 - Follows Nature figure guidelines closely
 
 **Line Weights:**
@@ -106,7 +156,7 @@
 
 ---
 
-## 3. Clean Minimal
+## 4. Clean Minimal
 
 **Best for:** Any venue — the universal safe choice. Also good for arXiv preprints.
 **Vibe:** Restrained, high data-ink ratio, cannot go wrong
@@ -159,11 +209,10 @@
 
 | Venue | Recommended Presets | Typical Width |
 |-------|-------------------|---------------|
-| NeurIPS / ICML / ICLR | Top Conference, Clean Minimal | Full width (~5.5in / 140mm) |
-| CVPR / ECCV / ICCV | Top Conference, Clean Minimal | Full or half width |
-| ACL / EMNLP / NAACL | Top Conference, Clean Minimal | Full width (varies) |
-| Nature / Science / Cell | Top Journal, Clean Minimal | 89mm or 183mm |
-| arXiv preprint | Clean Minimal, Top Conference | Full width |
+| NeurIPS / ICML / ICLR | ML Conference, Clean Minimal | Full width (~5.5in / 140mm) |
+| CVPR / ECCV | Vision Conference, Clean Minimal | Full or half width |
+| Nature / Science / Cell | CNS Journal, Clean Minimal | 89mm or 183mm |
+| arXiv preprint | Clean Minimal, ML Conference | Full width |
 
 ## Font and Size Rules
 

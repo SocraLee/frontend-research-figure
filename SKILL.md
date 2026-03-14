@@ -351,11 +351,11 @@ A successful result is:
 
 | File | Purpose | When to Read |
 |------|---------|-------------|
-| [STYLE_PRESETS.md](STYLE_PRESETS.md) | 3 focused aesthetic presets (Top Conference, Top Journal, Clean Minimal) | Phase 2 (style discovery) |
+| [STYLE_PRESETS.md](STYLE_PRESETS.md) | 4 aesthetic presets (ML Conference, Vision Conference, CNS Journal, Clean Minimal) | Phase 2 (style discovery) |
 | [LAYOUT_PATTERNS.md](LAYOUT_PATTERNS.md) | 13 layout composition patterns for multi-panel figures | Phase 2 (layout proposals) |
 | [CREATION_PATTERNS.md](CREATION_PATTERNS.md) | SVG creation guidance for CS diagrams (architectures, pipelines, flowcharts) | Phase 3 (creation path) |
 | [ANNOTATION_PATTERNS.md](ANNOTATION_PATTERNS.md) | Scientific annotation overlays and labeling rules | Phase 3 (assembly) |
-| [EXPORT_RULES.md](EXPORT_RULES.md) | Publication-safe export, vector PDF methods, venue requirements | Phase 5 (export) |
+| [EXPORT_RULES.md](EXPORT_RULES.md) | Publication-safe export, vector PDF methods, venue requirements | Phase 4 (export) |
 | [figure-template.md](figure-template.md) | HTML/SVG DOM structure template | Phase 3 (generation) |
 | [figure-base.css](figure-base.css) | Baseline CSS with preset variable system — include in full | Phase 3 (generation) |
 | [scripts/check_figure_assets.py](scripts/check_figure_assets.py) | Asset scanning and DPI estimation utility | When user has local assets |
