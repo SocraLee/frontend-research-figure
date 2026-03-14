@@ -83,9 +83,9 @@ What materials do you have? Options:
 
 **Question 3 — Target Venue** (header: "Venue"):
 Where is this being published? Options:
-- "Top CS conference (NeurIPS, ICML, ICLR, CVPR, ECCV, ACL, etc.)"
+- "ML conference (NeurIPS, ICML, ICLR)"
+- "Vision conference (CVPR, ECCV)"
 - "Nature / Science / Cell family"
-- "IEEE / ACM journal"
 - "Preprint / arXiv / not sure"
 
 **Question 4 — Column Width** (header: "Width"):
@@ -127,6 +127,15 @@ For Mode C (standalone diagram), only Questions 1 and 3 are needed.
 
 This is the critical visual discovery phase. Most people cannot articulate design preferences in words.
 
+### Step 2.0: Collect Initial Idea
+
+Before generating previews from scratch, ask (header: "Initial idea"):
+Do you have any initial idea for this figure? Options:
+- "Yes — let me describe" — user shares a rough idea (content layout, visual style, reference figure, etc.)
+- "No — start from scratch"
+
+This collects a vague direction (could be about content, layout, style, or anything) to inform the preview generation in Steps 2.1-2.3. It does NOT skip any subsequent step — all previews are still generated, but they are guided by the user's initial idea rather than starting from zero. This saves thinking tokens by narrowing the design space early.
+
 ### Step 2.1: Generate Style Previews
 
 Read [STYLE_PRESETS.md](STYLE_PRESETS.md) for available presets.
@@ -137,9 +146,10 @@ Save previews to `.claude-design/figure-previews/` (style-a.html, style-b.html, 
 
 | Venue | Suggested Presets to Preview |
 |-------|------------------------------|
-| Top CS conference | Top Conference, Clean Minimal |
-| Nature / Science / Cell | Top Journal, Clean Minimal |
-| Other / arXiv | Clean Minimal, Top Conference |
+| ML conference (NeurIPS, ICML, ICLR) | ML Conference, Clean Minimal |
+| Vision conference (CVPR, ECCV) | Vision Conference, Clean Minimal |
+| Nature / Science / Cell | CNS Journal, Clean Minimal |
+| Other / arXiv | Clean Minimal, ML Conference |
 
 Open each preview automatically for the user.
 
@@ -240,6 +250,15 @@ Typical example:
 - When assembling input SVG assets, use `scripts/extract_svg_text.py` to standardize fonts and sizes across panels
 - Avoid flashy gradients, glows, excessive shadows, and decorative animation in paper figures
 
+### Revision Guidelines (Mode B)
+
+When revising an existing figure:
+1. Preserve the overall structure; identify the alignment system before moving panels
+2. For "cleaner" / "better balanced" requests, prefer: consistent gutters, aligned edges, unified labels, simpler legends, reduced clutter
+3. Keep new annotations in a dedicated overlay layer
+4. If changes would create crowding, propose: split panel, externalize legend, or reduce annotation density
+5. Never silently make the figure denser if readability will suffer
+
 ### Review Artifact Requirements
 
 The generated HTML must:
@@ -254,29 +273,7 @@ The generated HTML must:
 
 ---
 
-## Phase 4: Revision Rules
-
-When revising an existing figure:
-
-1. Preserve the overall object structure where possible.
-2. Before moving panels, identify the alignment system already in use.
-3. When the user asks for "cleaner" or "better balanced," prefer:
-   - consistent gutters
-   - aligned panel edges
-   - unified label positions
-   - simpler legend placement
-   - reduced visual clutter
-4. When adding annotations, keep them in a dedicated overlay layer.
-5. If a requested change would create crowding, propose:
-   - split into an extra panel
-   - move legend externally
-   - reduce nonessential annotation density
-
-Never silently make the figure denser if readability will suffer.
-
----
-
-## Phase 5: Export Safety Check
+## Phase 4: Export Safety Check
 
 Before final delivery, read [EXPORT_RULES.md](EXPORT_RULES.md) and verify:
 
@@ -291,7 +288,7 @@ Provide PDF export instructions appropriate to the user's platform. If there are
 
 ---
 
-## Phase 6: Delivery
+## Phase 5: Delivery
 
 1. **Clean up** — delete `.claude-design/figure-previews/` if it exists
 2. **Open** — launch the final figure HTML in the browser
@@ -308,15 +305,15 @@ Provide PDF export instructions appropriate to the user's platform. If there are
 
 ### Mode A: New Figure (Assembly + Creation)
 
-Full flow: Phase 1 → Phase 2 → Phase 3 → review → Phase 4 (if revisions) → Phase 5 → Phase 6
+Full flow: Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5
 
 ### Mode B: Existing Figure Revision
 
-Start by reading and understanding the present structure. Make minimum necessary coordinated changes. Skip Phases 1-2; go directly to Phase 4.
+Same flow as Mode A, but with an existing starting point. Read and understand the existing figure first, then: brief Phase 1 → Phase 2 (propose changes visually) → Phase 3 (apply with revision guidelines) → Phase 4 → Phase 5
 
 ### Mode C: Standalone Diagram Creation
 
-Full flow: Phase 1 (story + venue) → Phase 2 (style + wireframe layout) → Phase 3 (creation path) → Phase 5 → Phase 6
+Full flow: Phase 1 (story + venue) → Phase 2 (style + wireframe layout) → Phase 3 (creation path) → Phase 4 → Phase 5
 
 The wireframe step (Phase 2.3) is important even for standalone diagrams: it validates block positions, flow direction, and grouping before the full diagram is created. Use brief placeholder labels (e.g., "Encoder", "Loss", "Data") instead of final content.
 
