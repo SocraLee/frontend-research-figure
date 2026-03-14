@@ -56,7 +56,7 @@ Do not treat this skill as:
 Determine which mode applies:
 
 - **Mode A: New Figure (Assembly + Creation)** — build a figure that may combine created diagrams with provided assets. Go to Phase 1.
-- **Mode B: Existing Figure Revision** — revise a prior HTML/SVG figure artifact. Read it first, then go to Phase 4.
+- **Mode B: Existing Figure Revision** — revise a prior HTML/SVG figure artifact. Same flow as Mode A but with an existing starting point: read it first → brief Phase 1 → Phase 2 (propose changes visually) → Phase 3.
 - **Mode C: Standalone Diagram Creation** — create a single CS diagram (architecture, pipeline, flowchart) without multi-panel assembly. Streamlined path: brief Phase 1 and Phase 2 then go to Phase 3.
 
 If the request mentions existing HTML/SVG, inspect that artifact before proposing changes.
@@ -123,7 +123,7 @@ For Mode C (standalone diagram), only Questions 1 and 3 are needed.
 
 ---
 
-## Phase 2: Style Discovery (Show first, ask then)
+## Phase 2: Style Discovery (Show first, Ask then)
 
 This is the critical visual discovery phase. Most people cannot articulate design preferences in words.
 
@@ -146,9 +146,9 @@ Open each preview automatically for the user.
 ### Step 2.2: User Picks Style
 
 Ask (header: "Style"):
-Which approach do you prefer? Options: Style A: [Name] / Style B: [Name] / Style C: [Name] / Mix elements
+Which approach do you prefer? Options: Style A: [Name] / Style B: [Name] / Style C: [Name] / Custom
 
-If "Mix elements," ask for specifics.
+If "Custom", ask for specifics.
 
 ### Step 2.3: Layout Proposals
 
