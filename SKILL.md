@@ -55,9 +55,9 @@ Do not treat this skill as:
 
 Determine which mode applies:
 
-- **Mode A: New Figure (Assembly + Creation)** — build a figure that may combine created diagrams with provided assets. Go to Phase 1.
-- **Mode B: Existing Figure Revision** — revise a prior figure artifact. Same flow as Mode A but with an existing starting point: (if SVG/PDF, transfer to PNG first) → read current figure → double-check Phase 1 → Phase 2 (propose changes visually) → Phase 3.
-- **Mode C: Standalone Diagram Creation** — create a single CS diagram (architecture, pipeline, flowchart) without multi-panel assembly. Streamlined path: brief Phase 1 and Phase 2 then go to Phase 3.
+- **Mode A: New Figure (Assembly + Creation)** — build a figure that may combine created diagrams with provided assets.
+- **Mode B: Existing Figure Revision** — revise a prior figure artifact. Same flow as Mode A but with an existing starting point: (if SVG/PDF, transfer to PNG first) → read current figure → double-check Phase 1 if your are not fully aware of the story.
+- **Mode C: Standalone Diagram Creation** — create a single CS diagram (architecture, pipeline, flowchart) without multi-panel assembly.
 
 If the request mentions existing HTML/SVG, inspect that artifact before proposing changes.
 
@@ -65,10 +65,21 @@ If the request mentions existing HTML/SVG, inspect that artifact before proposin
 
 ## Phase 1: Story & Content Discovery
 
-Replace interrogation with structured, story-driven questions. **Ask ALL questions in a single AskUserQuestion call:**
+Phase 1 has 5 steps executed in strict order. **Do NOT skip or compress steps. Do NOT jump to Phase 2 until Step 1.5 is passed.**
 
-**Question 1 — Paper Context** (header: "Story"):
-What is your paper about, and what story does this figure tell? Options:
+For Mode C (standalone diagram), Step 1.1 uses only Questions 1 and 3. All other steps still apply in full.
+
+---
+
+### Step 1.1: Ask Classification Questions
+
+Ask ALL of the following via a single AskUserQuestion call:
+
+**Question 0 — Paper Context** (header: "The Big Picture"):
+What story does your paper tell? What's the research about? Provide details that are directly & indirectly related to the figure to be created.
+
+**Question 1 — Figure Context** (header: "Purpose"):
+What story does this figure tell? Options:
 - "Shows how our method works" — Architecture / pipeline / approach
 - "Shows what we achieved" — Results / comparisons / ablations
 - "Shows both method + results" — Combined overview figure
@@ -76,7 +87,7 @@ What is your paper about, and what story does this figure tell? Options:
 
 **Question 2 — Content Sources** (header: "Materials", multiSelect: true):
 What materials do you have? Options:
-- "Result plots (SVG/PNG from matplotlib, etc.)"
+- "Result plots (SVG/PNG/PDF from matplotlib, etc.)"
 - "Photographs or experimental images"
 - "Text description of architecture/pipeline to create"
 - "Rough sketch or existing figure to improve"
@@ -95,12 +106,16 @@ Figure width constraint? Options:
 - "Full width / double column (~180mm / 7in)"
 - "Not sure — suggest for me"
 
+---
+
+### Step 1.2: Process Input Assets
+
 If the user provides assets, classify each as:
 - editable vector (SVG)
 - raster image (PNG/JPEG)
 - placement-only (PDF)
 
-### Handling Input SVG Assets
+**Handling Input SVG Assets:**
 
 **Do NOT read the full content of input SVG files.** A single matplotlib plot SVG can be 50-100KB (5K-15K tokens) of path data and tick labels — reading it wastes context and provides no useful information.
 
@@ -119,7 +134,63 @@ Instead:
    python scripts/extract_svg_text.py input.svg --set-size "25"    # batch modify size
    ```
 
-For Mode C (standalone diagram), only Questions 1 and 3 are needed.
+If the user provides no assets, skip this step.
+
+---
+
+### Step 1.3: Deep-Read Research Context
+
+**The classification questions in Step 1.1 are NOT enough to understand the research.** They only tell you the figure type — not the content. You must now build genuine understanding.
+
+Read everything the user provides — paper draft, abstract, method section, related figures, reference images, prior figure attempts. If the user gave a paper PDF, read the relevant sections thoroughly (not just the abstract).
+
+If the user's description so far is too brief (a sentence or two), ask targeted follow-up questions before proceeding:
+- "Could you share your paper draft, abstract, or a detailed method description?"
+- "What problem does this work solve? What is the key insight?"
+- For architecture diagrams: "What are the key components? What is the data flow? Where is the novel contribution?"
+- For result figures: "What are the baselines? What metric matters most? What's the key takeaway?"
+- For pipeline diagrams: "What are the stages? What transforms happen at each step?"
+
+**Do NOT proceed to Step 1.4 until you have enough context to understand the research.** A one-sentence description is almost never enough.
+
+---
+
+### Step 1.4: Produce Comprehension Summary
+
+Present the following **three sections** to the user as a formatted message (not as a question — as a written summary for the user to review):
+
+**Research Summary** (3-5 bullet points):
+- What problem the paper addresses
+- What the proposed method/approach is
+- What makes it different from prior work (the key contribution)
+- What the main results or findings are (if relevant to this figure)
+
+**Figure Story** (1-2 sentences in this exact format):
+> "This figure tells the reader that [narrative purpose]. After seeing this figure, the reader should understand [key takeaway]."
+
+**Figure Highlights** (2-5 bullet points — the specific visual elements that must appear):
+- Each highlight = one concrete thing the viewer should see or learn from the figure
+- Examples: "the skip connection from encoder to decoder", "our method outperforms all baselines on metric X", "the three-stage pipeline: preprocess → train → evaluate"
+- These directly drive what gets created/assembled in Phase 3
+
+---
+
+### Step 1.5: User Confirmation Gate (MANDATORY — DO NOT SKIP)
+
+**HARD RULE: Do NOT proceed to Phase 2 until the user explicitly confirms the comprehension summary from Step 1.4.** Asking a few questions and jumping to creation is the #1 failure mode of this skill.
+
+After presenting the summary, ask via AskUserQuestion (header: "Comprehension check"):
+> "Is my understanding correct? Specifically: (1) does the Research Summary capture your work? (2) does the Figure Story match your intent? (3) are the Figure Highlights the right elements to feature?"
+
+Options:
+- "All correct — proceed to style" → move to Phase 2
+- "Research Summary needs correction" → user corrects, revise summary, re-confirm
+- "Figure Story is off" → user clarifies narrative, revise summary, re-confirm
+- "Figure Highlights need adjustment" → user adds/removes/changes, revise summary, re-confirm
+
+**Loop until the user selects "All correct."** Do not proceed to Phase 2 on partial confirmation or ambiguous responses.
+
+**Why this gate exists:** A figure that looks polished but misrepresents the method is worse than a rough sketch that captures the right idea. The comprehension summary is not busywork — it is the blueprint that Phase 3 builds from. If the Figure Story or Highlights are wrong, everything downstream is wasted effort.
 
 ---
 
@@ -305,15 +376,17 @@ Provide PDF export instructions appropriate to the user's platform. If there are
 
 ### Mode A: New Figure (Assembly + Creation)
 
-Full flow: Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5
+Full flow: Phase 1 (questions + comprehension gate) → Phase 2 → Phase 3 → Phase 4 → Phase 5
 
 ### Mode B: Existing Figure Revision
 
-Same flow as Mode A, but with an existing starting point. Read and understand the existing figure first, then: brief Phase 1 → Phase 2 (propose changes visually) → Phase 3 (apply with revision guidelines) → Phase 4 → Phase 5
+Same flow as Mode A, but with an existing starting point. Read and understand the existing figure first, then: Phase 1 (comprehension gate — confirm understanding of existing figure + desired changes) → Phase 2 (propose changes visually) → Phase 3 (apply with revision guidelines) → Phase 4 → Phase 5
 
 ### Mode C: Standalone Diagram Creation
 
-Full flow: Phase 1 (story + venue) → Phase 2 (style + wireframe layout) → Phase 3 (creation path) → Phase 4 → Phase 5
+Full flow: Phase 1 (story + venue + **comprehension gate**) → Phase 2 (style + wireframe layout) → Phase 3 (creation path) → Phase 4 → Phase 5
+
+**All three modes require passing the Research Comprehension Gate before entering Phase 2.** No exceptions.
 
 The wireframe step (Phase 2.3) is important even for standalone diagrams: it validates block positions, flow direction, and grouping before the full diagram is created. Use brief placeholder labels (e.g., "Encoder", "Loss", "Data") instead of final content.
 
