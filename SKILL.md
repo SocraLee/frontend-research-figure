@@ -56,7 +56,7 @@ Do not treat this skill as:
 Determine which mode applies:
 
 - **Mode A: New Figure (Assembly + Creation)** — build a figure that may combine created diagrams with provided assets. Go to Phase 1.
-- **Mode B: Existing Figure Revision** — revise a prior HTML/SVG figure artifact. Same flow as Mode A but with an existing starting point: read it first → brief Phase 1 → Phase 2 (propose changes visually) → Phase 3.
+- **Mode B: Existing Figure Revision** — revise a prior figure artifact. Same flow as Mode A but with an existing starting point: (if SVG/PDF, transfer to PNG first) → read current figure → double-check Phase 1 → Phase 2 (propose changes visually) → Phase 3.
 - **Mode C: Standalone Diagram Creation** — create a single CS diagram (architecture, pipeline, flowchart) without multi-panel assembly. Streamlined path: brief Phase 1 and Phase 2 then go to Phase 3.
 
 If the request mentions existing HTML/SVG, inspect that artifact before proposing changes.
